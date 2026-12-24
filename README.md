@@ -63,7 +63,21 @@ curl http://127.0.0.1:8000/health   # {"status":"ok"}
 ```
 
 应用生命周期由 `app/main.py` 的 lifespan 管理：启动时创建连接池，关闭时释放。
-`app/api/register.py`、`login.py`、`protected.py` 目前是占位 router，后续任务在其中实现处理函数。
+
+### 接口
+
+| 方法 | 路径 | 鉴权 | 说明 |
+| --- | --- | --- | --- |
+| `POST` | `/auth/register` | 无 | 注册用户，返回 `201` 与 `UserResponse`；用户名重复返回 `409` |
+| `POST` | `/auth/login` | 无 | 用用户名和密码换取访问令牌，返回 `TokenResponse` |
+| `GET` | `/me` | `Bearer` | 返回当前登录用户的 `UserResponse` |
+| `GET` | `/health` | 无 | 健康检查 |
+
+登录成功后使用 `Authorization: Bearer <access_token>` 调用受保护接口。
+令牌为 HS256 JWT（`sub` 为用户 id 的字符串），有效期由 `JWT_EXPIRE_SECONDS` 决定；
+凭证缺失、格式错误、签名无效、已过期或令牌对应的用户不存在时，受保护接口一律返回 `401`
+并附带 `WWW-Authenticate: Bearer`。用户名不存在与密码错误在登录接口返回同一条提示，
+避免账号枚举。
 
 ## 目录结构
 
