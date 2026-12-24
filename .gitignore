@@ -42,3 +42,8 @@ Thumbs.db
 .pytest_cache/
 .coverage
 htmlcov/
+
+# --- 本地密钥与连接串（禁止入库）---
+.env
+.env.*
+!.env.example
